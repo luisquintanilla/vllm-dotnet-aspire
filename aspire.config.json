@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "VllmChat.AppHost/VllmChat.AppHost.csproj"
+  }
+}
