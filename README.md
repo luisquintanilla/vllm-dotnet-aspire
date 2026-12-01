@@ -97,3 +97,7 @@ az group delete --name <your-resource-group>
 - [CommunityToolkit.Aspire.VLLM](https://www.nuget.org/packages/CommunityToolkit.Aspire.VLLM)
 - [Microsoft.Extensions.DocumentExtraction](https://www.nuget.org/packages/Microsoft.Extensions.DocumentExtraction)
 - [CommunityToolkit.DocumentExtraction.VisionLanguageModel](https://www.nuget.org/packages/CommunityToolkit.DocumentExtraction.VisionLanguageModel)
+
+## License
+
+This sample is licensed under the [MIT License](LICENSE). It's based on the AI Chat Web App template, and the files in `VllmChat.Web/wwwroot/Data` and `VllmChat.Web/wwwroot/lib` come from that template.
