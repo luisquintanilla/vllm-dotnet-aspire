@@ -16,12 +16,8 @@ builder.AddVLLMClient("chat")
     .UseOpenTelemetry(configure: c =>
         c.EnableSensitiveData = builder.Environment.IsDevelopment());
 
-// Embeddings: vLLM speaks the OpenAI API, so any OpenAI client works.
-builder.AddOpenAIClient("embeddings", settings =>
-    {
-        settings.Endpoint = new Uri(settings.Endpoint!, "v1");
-        settings.Key ??= "unused"; // vLLM doesn't require a key unless you start it with --api-key
-    })
+// Embeddings: the same client integration reads the "embeddings" connection string from Aspire.
+builder.AddVLLMClient("embeddings")
     .AddEmbeddingGenerator();
 
 // Document extraction: the same vision-language model reads PDF pages as images.
