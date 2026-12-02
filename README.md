@@ -17,7 +17,7 @@ The app has three parts, all orchestrated by Aspire:
 flowchart LR
   W[aichatweb-app] -- "CommunityToolkit.Aspire.VLLM (IChatClient)" --> V1[vllm: vision-language model]
   W -- "DocumentExtractionClient (vision model reads page images)" --> V1
-  W -- "Aspire.OpenAI (IEmbeddingGenerator)" --> V2[vllm-embeddings]
+  W -- "CommunityToolkit.Aspire.VLLM (IEmbeddingGenerator)" --> V2[vllm-embeddings]
 ```
 
 ## Prerequisites
