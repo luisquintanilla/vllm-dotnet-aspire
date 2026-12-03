@@ -85,8 +85,8 @@ If your organization requires Container Apps environments to use a virtual netwo
 `Azure__UseVirtualNetwork=true` before deploying.
 
 The vLLM GPU app scales to zero after 15 minutes without traffic. The first request after an idle period wakes it up
-and waits for a GPU, the image pull, the model download, and model load. On an A100 that took about six minutes, and
-the web app's resilience handler (`VLLMResilienceHandlerExtensions.cs`) keeps the request waiting instead of failing.
+and waits for a GPU, the image pull, the model download, and model load. On an A100 that took about six minutes. The
+request didn't fail because the OpenAI client inside the vLLM integration retries timed-out requests (4 attempts of 100 seconds).
 To keep the model warm, deploy with `VLLM__MinReplicas=1`. A warm GPU replica bills for every second it runs.
 
 The AppHost sets the Container Apps scale `CooldownPeriod` to 15 minutes. Don't lower it below the model's startup
