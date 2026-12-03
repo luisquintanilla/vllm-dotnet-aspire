@@ -48,6 +48,14 @@ Open the Aspire dashboard, wait for both vLLM servers to become healthy, then op
 Documents in `VllmChat.Web/wwwroot/Data` are ingested the first time you ask a question. Each PDF page is rendered to
 an image and transcribed by the vision model, then every chunk is embedded, so the first answer takes a few minutes.
 
+On CPU, expect it to be much slower. On a 16-core Xeon with no GPU and the weights already cached, both vLLM servers
+took 10 to 15 minutes to become healthy, and the chat model generated 1 to 2 tokens per second. The first answer,
+including ingestion, took about 15 minutes.
+
+> [!NOTE]
+> On CPU, transcribing one PDF page takes longer than the vLLM client's default 100-second HTTP timeout, so the scanned
+> PDF fails to ingest and only the Markdown document is searchable. Use a GPU to chat with the PDF.
+
 ### Configuration
 
 | Setting | Default | Description |
