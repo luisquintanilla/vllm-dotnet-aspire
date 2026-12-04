@@ -1,12 +1,10 @@
 using System.Text;
 using Microsoft.Extensions.DataIngestion;
 using Microsoft.Extensions.DocumentExtraction;
-using PDFtoImage;
-using SkiaSharp;
 
 namespace VllmChat.Web.Services.Ingestion;
 
-#pragma warning disable CA1416 // PDFtoImage supports Windows, Linux, and macOS
+// Bridges document extraction to the data ingestion pipeline.
 internal sealed class DocumentReader(DirectoryInfo rootDirectory, DocumentExtractionClient extractionClient) : IngestionDocumentReader
 {
     private readonly MarkdownReader _markdownReader = new();
@@ -31,28 +29,14 @@ internal sealed class DocumentReader(DirectoryInfo rootDirectory, DocumentExtrac
             _ => throw new InvalidOperationException($"Unsupported media type '{mediaType}'"),
         };
 
-    // vLLM vision models accept images, not PDFs. Render each page to PNG, let the
-    // vision-language model transcribe it to Markdown, then reuse the Markdown reader.
+    // The vision-language model transcribes each page to Markdown, which comes back as plain text.
+    // Parse it with the Markdown reader so its headings and tables shape the chunks.
     private async Task<IngestionDocument> ReadPdfAsync(Stream source, string identifier, CancellationToken cancellationToken)
     {
-        using var pdf = new MemoryStream();
-        await source.CopyToAsync(pdf, cancellationToken);
+        var extracted = await extractionClient.ExtractAsync(source, identifier, "application/pdf", cancellationToken: cancellationToken);
 
-        var markdown = new StringBuilder();
-        var pageNumber = 0;
-        await foreach (var page in Conversion.ToImagesAsync(pdf.ToArray(), options: new(Dpi: 150), cancellationToken: cancellationToken))
-        {
-            pageNumber++;
-            using (page)
-            using (var png = page.Encode(SKEncodedImageFormat.Png, 100).AsStream())
-            {
-                var extracted = await extractionClient.ExtractAsync(png, $"{identifier}#page={pageNumber}", "image/png", cancellationToken: cancellationToken);
-                markdown.AppendLine(ExtractionMarkdown.From(extracted)).AppendLine();
-            }
-        }
-
-        using var markdownStream = new MemoryStream(Encoding.UTF8.GetBytes(markdown.ToString()));
-        return await _markdownReader.ReadAsync(markdownStream, identifier, "text/markdown", cancellationToken);
+        using var markdown = new MemoryStream(Encoding.UTF8.GetBytes(ExtractionMarkdown.From(extracted)));
+        return await _markdownReader.ReadAsync(markdown, identifier, "text/markdown", cancellationToken);
     }
 
     private static string? GetCustomMediaType(FileInfo source)

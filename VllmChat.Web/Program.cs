@@ -25,6 +25,7 @@ builder.AddOpenAIClient("embeddings", settings =>
     .AddEmbeddingGenerator();
 
 // Document extraction: the same vision-language model reads PDF pages as images.
+// vLLM accepts images but not PDF files, so middleware renders each PDF page to a PNG first.
 builder.Services.AddDocumentExtractionClient(services =>
     new VisionLanguageModelDocumentExtractionClient(
         services.GetRequiredService<IChatClient>(),
@@ -35,7 +36,8 @@ builder.Services.AddDocumentExtractionClient(services =>
                 Use headings for titles, lists for lists, and Markdown tables for tables.
                 Reply with the Markdown only. Do not describe the page or add commentary.
                 """,
-        }));
+        }))
+    .Use(inner => new PdfPageRenderingClient(inner));
 
 // Container images run as a non-root user that can't write to /app, so keep the
 // local vector store in the user's data folder instead of next to the binaries.

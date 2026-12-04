@@ -122,7 +122,7 @@ static void ConfigureVllmApp(ContainerApp app, string workloadProfile, string wo
         FailureThreshold = 120,
     });
 
-    // vLLM uses shared memory. ACA doesn't support --shm-size, so mount a scratch volume instead.
+    // vLLM uses shared memory. Container Apps doesn't support --shm-size, so mount a scratch volume instead.
     app.Template.Volumes.Add(new ContainerAppVolume { Name = "shm", StorageType = ContainerAppStorageType.EmptyDir });
     container.VolumeMounts.Add(new ContainerAppVolumeMount { VolumeName = "shm", MountPath = "/dev/shm" });
 }
