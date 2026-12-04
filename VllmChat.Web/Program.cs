@@ -47,7 +47,6 @@ builder.Services.AddSqliteCollection<Guid, IngestedChunk>(IngestedChunk.Collecti
 builder.Services.AddSingleton<DataIngestor>();
 builder.Services.AddSingleton<SemanticSearch>();
 builder.Services.AddKeyedSingleton("ingestion_directory", new DirectoryInfo(Path.Combine(builder.Environment.WebRootPath, "Data")));
-builder.Services.AddVLLMResilienceHandler();
 
 var app = builder.Build();
 

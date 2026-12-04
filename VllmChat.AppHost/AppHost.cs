@@ -41,13 +41,19 @@ if (string.Equals(builder.Configuration["Azure:UseVirtualNetwork"], "true", Stri
 #pragma warning restore ASPIREAZURE003
 }
 
+// At startup vLLM profiles the largest image the model accepts. On CPU that can take over half an hour,
+// so size the profile to the app's PDF pages (rendered at 150 DPI) instead.
+var imageLimits = useGpu
+    ? """{"image":2,"video":0}"""
+    : """{"image":{"count":2,"width":1280,"height":1664},"video":0}""";
+
 // vLLM server #1: chat + tool calling + vision.
 var vllm = builder.AddVLLM("vllm")
     .WithArgs(
         "--max-model-len", builder.Configuration["VLLM:MaxModelLength"] ?? "16384",
         "--enable-auto-tool-choice",
         "--tool-call-parser", "hermes",
-        "--limit-mm-per-prompt", """{"image":2,"video":0}""");
+        "--limit-mm-per-prompt", imageLimits);
 
 if (useGpu)
 {
