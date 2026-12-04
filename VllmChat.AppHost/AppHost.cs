@@ -76,7 +76,8 @@ UseCpuImage(vllmEmbeddings);
 var embeddings = vllmEmbeddings.AddModel("embeddings", embeddingModel);
 
 // Hugging Face throttles anonymous downloads, which can stall a cold start for hours.
-// Optionally download with your token: dotnet user-secrets set Parameters:hf-token <token>
+// Optionally download with your token. For aspire deploy, set the Parameters__hf-token environment variable;
+// user secrets only load for aspire run.
 if (!string.IsNullOrEmpty(builder.Configuration["Parameters:hf-token"]))
 {
     var hfToken = builder.AddParameter("hf-token", secret: true);
