@@ -75,6 +75,15 @@ UseCpuImage(vllmEmbeddings);
 
 var embeddings = vllmEmbeddings.AddModel("embeddings", embeddingModel);
 
+// Hugging Face throttles anonymous downloads, which can stall a cold start for hours.
+// Optionally download with your token: dotnet user-secrets set Parameters:hf-token <token>
+if (!string.IsNullOrEmpty(builder.Configuration["Parameters:hf-token"]))
+{
+    var hfToken = builder.AddParameter("hf-token", secret: true);
+    vllm.WithHuggingFaceToken(hfToken);
+    vllmEmbeddings.WithHuggingFaceToken(hfToken);
+}
+
 if (builder.ExecutionContext.IsRunMode)
 {
     // Cache downloaded models between runs.
