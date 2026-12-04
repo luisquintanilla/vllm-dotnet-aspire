@@ -87,11 +87,16 @@ If your organization requires Container Apps environments to use a virtual netwo
 
 vLLM downloads the model from Hugging Face every time a GPU replica starts. Hugging Face throttles anonymous downloads,
 and in one test the 16 GB download from Azure slowed to under 2 MB/s, so vLLM never became ready. To download with
-your [Hugging Face access token](https://huggingface.co/docs/hub/security-tokens), set it before deploying:
+your [Hugging Face access token](https://huggingface.co/docs/hub/security-tokens), set it as an environment variable
+before deploying:
 
 ```bash
-dotnet user-secrets set Parameters:hf-token <your-token> --project VllmChat.AppHost
+env 'Parameters__hf-token=<your-token>' aspire deploy
 ```
+
+In PowerShell, run `${env:Parameters__hf-token} = '<your-token>'` before `aspire deploy`. `aspire deploy` runs the AppHost in the
+`Production` environment, which doesn't load user secrets, so a token set with `dotnet user-secrets` only applies to
+`aspire run`.
 
 The vLLM GPU app scales to zero after 15 minutes without traffic. The first request after an idle period wakes it up
 and waits for a GPU, the image pull, the model download, and model load. On an A100 that took about six minutes. The

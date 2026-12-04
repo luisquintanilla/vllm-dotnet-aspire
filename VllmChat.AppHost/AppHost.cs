@@ -76,7 +76,8 @@ UseCpuImage(vllmEmbeddings);
 var embeddings = vllmEmbeddings.AddModel("embeddings", embeddingModel);
 
 // Hugging Face throttles anonymous downloads, which can stall a cold start for hours.
-// Optionally download with your token: dotnet user-secrets set Parameters:hf-token <token>
+// Optionally download with your token. For aspire deploy, set the Parameters__hf-token environment variable;
+// user secrets only load for aspire run.
 if (!string.IsNullOrEmpty(builder.Configuration["Parameters:hf-token"]))
 {
     var hfToken = builder.AddParameter("hf-token", secret: true);
@@ -127,14 +128,15 @@ static void ConfigureVllmApp(ContainerApp app, string workloadProfile, string wo
     container.Resources.Cpu = cpu;
     container.Resources.Memory = memory;
 
-    // Model downloads and warm-up take a while. Give the server up to ~20 minutes to start.
+    // Model downloads and warm-up take a while, and Hugging Face download speeds vary. If the probe gives up,
+    // the container restarts and the download starts over, so allow up to an hour (the maximum).
     container.Probes.Add(new ContainerAppProbe
     {
         ProbeType = ContainerAppProbeType.Startup,
         HttpGet = new ContainerAppHttpRequestInfo { Path = "/health", Port = 8000 },
         InitialDelaySeconds = 30,
-        PeriodSeconds = 10,
-        FailureThreshold = 120,
+        PeriodSeconds = 15,
+        FailureThreshold = 240,
     });
 
     // vLLM uses shared memory. Container Apps doesn't support --shm-size, so mount a scratch volume instead.
