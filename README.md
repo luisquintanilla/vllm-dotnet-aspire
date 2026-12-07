@@ -105,7 +105,9 @@ To keep the model warm, deploy with `VLLM__MinReplicas=1`. A warm GPU replica bi
 
 The AppHost sets the Container Apps scale `CooldownPeriod` to 15 minutes. Don't lower it below the model's startup
 time. With the default of 5 minutes, a new revision scales back to zero before vLLM finishes loading, and it never
-becomes ready.
+becomes ready. The cooldown counts from the last request (or from when the revision starts, if no request arrives), not
+from when vLLM is ready. If startup might take longer than 15 minutes, for example without a Hugging Face token, deploy
+with `VLLM__MinReplicas=1` or raise `CooldownPeriod` in the AppHost.
 
 ## Clean up
 

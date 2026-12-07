@@ -129,7 +129,7 @@ static void ConfigureVllmApp(ContainerApp app, string workloadProfile, string wo
     container.Resources.Memory = memory;
 
     // Model downloads and warm-up take a while, and Hugging Face download speeds vary. If the probe gives up,
-    // the container restarts and the download starts over, so allow up to an hour (the maximum).
+    // the container restarts and the download starts over, so allow about an hour (240 checks, 15 seconds apart).
     container.Probes.Add(new ContainerAppProbe
     {
         ProbeType = ContainerAppProbeType.Startup,
